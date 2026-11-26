@@ -20,7 +20,7 @@ endif()
 
 find_package(glfw3 QUIET)
 if(NOT glfw3_FOUND)
-    message(FATAL_ERROR "Please install libglfw3-dev")
+    message(FATAL_ERROR "Please install glfw")
     return()
 endif()
 

@@ -9,6 +9,7 @@ namespace gfile
 
     std::string get_home_directory();
 
+    // Dir: /home/[user]/.local/share/gr-engine
     const std::string& get_data_directory();
 
     const std::string& get_config_directory();
