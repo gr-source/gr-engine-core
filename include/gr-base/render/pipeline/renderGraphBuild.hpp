@@ -49,17 +49,17 @@ struct RenderGraphBuild
             }
         };
 
-        add(writes.size());
+        add(colorAttachments.size());
 
-        for (const auto& textureID : writes)
+        for (const auto& textureID : colorAttachments)
             add(static_cast<TextureID>(textureID));
 
         add(0xDEADBEEFCAFEBABEULL);
 
-        add(reads.size());
+        // add(reads.size());
 
-        for (const auto& textureID : reads)
-            add(static_cast<TextureID>(textureID));
+        if (depthAttachment)
+            add(static_cast<TextureID>(depthAttachment));
 
         return hash;
     }

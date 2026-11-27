@@ -12,7 +12,7 @@ ScenePass::ScenePass(
 void ScenePass::Setup(RenderGraphBuild& build)
 {
     build.Write(m_hdr);
-    build.Read(m_depth);
+    build.Write(m_depth);
 
     build.AddColorAttachment(m_hdr);
     build.SetDepthAttachment(m_depth);

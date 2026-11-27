@@ -6,8 +6,11 @@
 #include <gr-render/default.hpp>
 
 #include <unordered_map>
+#include <string>
 #include <memory>
 #include <vector>
+
+typedef uint32_t PassID;
 
 class IRenderPass;
 
@@ -16,14 +19,16 @@ class RenderGraph
 public:
     ~RenderGraph();
 
-    TextureRef createTexture(const TextureDesc& desc);
+    TextureRef createTexture(const std::string& name, const TextureDesc& desc);
+
+    TextureRef getTexture(const std::string& name) const;
 
     void execute();
 
     void compile();
 
     template <typename T, typename... Args>
-    void add(Args&&... args);
+    void add(const std::string& name, Args&&... args);
 
 private:
     struct FrameBufferDesc
@@ -33,23 +38,34 @@ private:
         TextureRef depth;
     };
 
+    struct PassInfo
+    {
+        std::shared_ptr<IRenderPass> pass;
+
+        std::string name;
+
+        uint32_t fbo = 0;
+    };
+
     std::unordered_map<uint64_t, uint32_t> m_cacheRenderTarget;
 
-    std::vector<std::shared_ptr<IRenderPass>> passes;
+    std::unordered_map<std::string, TextureRef> m_textureMap;
 
-    std::vector<TextureRef> m_textures;
+    std::vector<PassInfo> m_passesInfo;
+
+    std::vector<PassID> m_passIDs;
 
     uint32_t GetOrCreateFrameBuffer(uint64_t hash);
 
     uint32_t CreateFrameBuffer(const FrameBufferDesc& desc);
-
-    void Set(std::shared_ptr<IRenderPass> pass);
 };
 
 template <typename T, typename... Args>
-inline void RenderGraph::add(Args&&... args)
+inline void RenderGraph::add(const std::string& name, Args&&... args)
 {
-    Set(std::make_shared<T>(std::forward<Args>(args)...));
+    m_passesInfo.push_back({ std::make_shared<T>(std::forward<Args>(args)...), name, 0});
+
+    m_passIDs.push_back(m_passesInfo.size() - 1);
 }
 
 

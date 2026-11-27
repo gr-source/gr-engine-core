@@ -7,8 +7,6 @@
 class IRenderPass
 {
 public:
-    uint32_t fbo = 0;
-
     bool clearColor = false;
     bool clearDepth = false;
 

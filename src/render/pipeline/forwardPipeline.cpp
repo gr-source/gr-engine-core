@@ -17,7 +17,7 @@ TextureRef ForwardPipeline::GetTextureOutput() const
 void ForwardPipeline::Initialize()
 {
     m_hdr =
-        m_graph.createTexture({
+        m_graph.createTexture("SceneColor", {
             .width = 512,
             .height = 512,
 
@@ -31,24 +31,8 @@ void ForwardPipeline::Initialize()
                 TEXTURE_TYPE_2D,
             });
 
-
-    m_ldr =
-        m_graph.createTexture({
-            .width = 512,
-            .height = 512,
-
-            .filter =
-                TEXTURE_FILTER_LINEAR,
-            .format =
-                TEXTURE_FORMAT_RGBA8,
-            .wrap =
-                TEXTURE_WRAP_REPEAT,
-            .type =
-                TEXTURE_TYPE_2D,
-            });
-
     m_depth =
-        m_graph.createTexture({
+        m_graph.createTexture("SceneDepth", {
             .width = 512,
             .height = 512,
 
@@ -63,9 +47,25 @@ void ForwardPipeline::Initialize()
             });
 
 
-    m_graph.add<ScenePass>(m_hdr, m_depth);
-    m_graph.add<DebugPass>(m_hdr, m_depth);
-    m_graph.add<ToneMappingPass>(m_hdr, m_ldr);
+    m_ldr =
+        m_graph.createTexture("ToneMapped", {
+            .width = 512,
+            .height = 512,
+
+            .filter =
+                TEXTURE_FILTER_LINEAR,
+            .format =
+                TEXTURE_FORMAT_RGBA8,
+            .wrap =
+                TEXTURE_WRAP_REPEAT,
+            .type =
+                TEXTURE_TYPE_2D,
+            });
+
+
+    m_graph.add<ScenePass>("ScenePass", m_hdr, m_depth);
+    m_graph.add<DebugPass>("DebugPass", m_hdr, m_depth);
+    m_graph.add<ToneMappingPass>("ToneMappingPass", m_hdr, m_ldr);
 
     m_graph.compile();
 }

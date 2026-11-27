@@ -10,50 +10,66 @@
 
 RenderGraph::~RenderGraph()
 {
-    for (auto& texture : m_textures)
+    for (auto &&[name, texture] : m_textureMap)
         AssetsManager::DestroyTexture(texture);
 }
 
-TextureRef RenderGraph::createTexture(const TextureDesc& desc)
+TextureRef RenderGraph::createTexture(const std::string& name, const TextureDesc& desc)
 {
+    auto it = m_textureMap.find(name);
+    if (it != m_textureMap.end())
+        return it->second;
+
     TextureRef texture =
         AssetsManager::CreateTexture(desc);
 
-    m_textures.push_back(texture);
+    m_textureMap.emplace(name, texture);
 
     return texture;
+}
+
+TextureRef RenderGraph::getTexture(const std::string& name) const
+{
+    auto it = m_textureMap.find(name);
+    if (it != m_textureMap.end())
+        return it->second;
+
+    return { INVALID_ID32 };
 }
 
 void RenderGraph::execute()
 {
     uint32_t lastFrameBuffer = -1;
-    for (auto& pass : passes)
+    for (auto& passID : m_passIDs)
     {
-        if (lastFrameBuffer != pass->fbo)
+        PassInfo& info =
+            m_passesInfo[passID];
+
+        if (lastFrameBuffer != info.fbo)
         {
-            glBindFramebuffer(GL_FRAMEBUFFER, pass->fbo);
+            glBindFramebuffer(GL_FRAMEBUFFER, info.fbo);
 
             gr::gRender::SetRenderState(gr::GR_CULL, gr::GR_BACK);
             gr::gRender::SetEnable(GR_CULL_FACE, true);
 
             gr::gRender::SetBackgroundColor(Color::Black());
 
-            if (pass->clearColor || pass->clearDepth)
+            if (info.pass->clearColor || info.pass->clearDepth)
             {
                 uint32_t mask = 0;
-                if (pass->clearColor)
+                if (info.pass->clearColor)
                     mask |= gr::GR_COLOR_BUFFER;
-                if (pass->clearDepth)
+                if (info.pass->clearDepth)
                     mask |= gr::GR_DEPTH_BUFFER;
 
                 gr::gRender::SetRenderState(gr::GR_BACKGROUND, mask);
             }
             // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
-            lastFrameBuffer = pass->fbo;
+            lastFrameBuffer = info.fbo;
         }
 
-        pass->Execute();
+        info.pass->Execute();
     }
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -63,17 +79,21 @@ void RenderGraph::execute()
 #include <unordered_set>
 #include <functional>
 #include <algorithm>
+#include <iostream>
 
 void RenderGraph::compile()
 {
-    std::unordered_map<TextureID, std::vector<std::shared_ptr<IRenderPass>>> readers;
+    std::unordered_map<TextureID, std::vector<PassID>> readers;
 
-    std::unordered_map<TextureID, std::vector<std::shared_ptr<IRenderPass>>> writers;
+    std::unordered_map<TextureID, std::vector<PassID>> writers;
 
-    for (auto& pass : passes)
+    for (auto& passID : m_passIDs)
     {
+        PassInfo& info =
+            m_passesInfo[passID];
+
         RenderGraphBuild builder;
-        pass->Setup(builder);
+        info.pass->Setup(builder);
 
         uint64_t hash = builder.hash();
         if (m_cacheRenderTarget.find(hash) == m_cacheRenderTarget.end())
@@ -85,20 +105,20 @@ void RenderGraph::compile()
             m_cacheRenderTarget.emplace(hash, CreateFrameBuffer(desc));
         }
 
-        pass->fbo = m_cacheRenderTarget[hash];
+        info.fbo = m_cacheRenderTarget[hash];
 
         for (auto& read : builder.reads)
         {
-            readers[read].push_back(pass);
+            readers[read].push_back(passID);
         }
 
         for (auto& write : builder.writes)
         {
-            writers[write].push_back(pass);
+            writers[write].push_back(passID);
         }
     }
 
-    std::unordered_map<std::shared_ptr<IRenderPass>, std::vector<std::shared_ptr<IRenderPass>>> graph;
+    std::unordered_map<PassID, std::vector<PassID>> graph;
 
     for (const auto& [component, componentReaders] : readers)
     {
@@ -138,31 +158,31 @@ void RenderGraph::compile()
         );
     }
 
-    std::unordered_set<IRenderPass*> visited;
-    std::unordered_set<IRenderPass*> temp;
+    std::unordered_set<PassID> visited;
+    std::unordered_set<PassID> temp;
 
-    std::vector<std::shared_ptr<IRenderPass>> order;
+    std::vector<PassID> order;
 
-    order.reserve(passes.size());
+    order.reserve(m_passesInfo.size());
 
     bool hasCycle = false;
 
-    std::function<void(std::shared_ptr<IRenderPass>)> dfs =
-        [&](std::shared_ptr<IRenderPass> node)
+    std::function<void(PassID)> dfs =
+        [&](PassID node)
     {
         if (hasCycle)
             return;
 
-        if (temp.count(node.get()))
+        if (temp.count(node))
         {
             hasCycle = true;
             return;
         }
 
-        if (visited.count(node.get()))
+        if (visited.count(node))
             return;
 
-        temp.insert(node.get());
+        temp.insert(node);
 
         auto it = graph.find(node);
 
@@ -177,18 +197,18 @@ void RenderGraph::compile()
             }
         }
 
-        temp.erase(node.get());
+        temp.erase(node);
 
-        visited.insert(node.get());
+        visited.insert(node);
 
         order.push_back(node);
     };
 
 
-    for (auto& pass : passes)
+    for (auto& passID : m_passIDs)
     {
-        if (!visited.count(pass.get()))
-            dfs(pass);
+        if (!visited.count(passID))
+            dfs(passID);
 
         if (hasCycle)
             break;
@@ -201,7 +221,18 @@ void RenderGraph::compile()
         );
     }
 
-    passes = order;
+    // Temporario
+    m_passIDs = order;
+
+    for (auto& id : order)
+    {
+        const PassInfo& info =
+            m_passesInfo[id];
+
+        std::cout << "Pass: " << info.name << ", " << info.fbo << std::endl;
+    }
+
+    // m_passes = order;
 }
 
 #include <iostream>
@@ -258,8 +289,4 @@ uint32_t RenderGraph::CreateFrameBuffer(const FrameBufferDesc& desc)
     return framebuffer;
 }
 
-void RenderGraph::Set(std::shared_ptr<IRenderPass> pass)
-{
-    passes.emplace_back(pass);
-}
 
