@@ -1,7 +1,7 @@
 #pragma once
 
-#include "gr-base/core/assetPtr.hpp"
 #include "gr-base/core/default.hpp"
+#include "gr-base/core/texture.hpp"
 
 #include <gr-render/default.hpp>
 
@@ -14,12 +14,16 @@ class IRenderPass;
 class RenderGraph
 {
 public:
-    template <typename T, typename... Args>
-    void add(Args&&... args);
+    ~RenderGraph();
 
-    void Execute();
+    TextureRef createTexture(const TextureDesc& desc);
+
+    void execute();
 
     void compile();
+
+    template <typename T, typename... Args>
+    void add(Args&&... args);
 
 private:
     struct FrameBufferDesc
@@ -32,6 +36,8 @@ private:
     std::unordered_map<uint64_t, uint32_t> m_cacheRenderTarget;
 
     std::vector<std::shared_ptr<IRenderPass>> passes;
+
+    std::vector<TextureRef> m_textures;
 
     uint32_t GetOrCreateFrameBuffer(uint64_t hash);
 

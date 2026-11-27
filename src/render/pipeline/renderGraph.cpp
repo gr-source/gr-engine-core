@@ -1,5 +1,6 @@
 #include "gr-base/render/pipeline/renderGraph.hpp"
 
+#include "gr-base/managers/assetsManager.hpp"
 #include "gr-base/render/pipeline/renderPass.hpp"
 
 #include <gr-render/gRender.h>
@@ -7,7 +8,23 @@
 #include <gr-render/color.hpp>
 #include <gr-render/gl.h>
 
-void RenderGraph::Execute()
+RenderGraph::~RenderGraph()
+{
+    for (auto& texture : m_textures)
+        AssetsManager::DestroyTexture(texture);
+}
+
+TextureRef RenderGraph::createTexture(const TextureDesc& desc)
+{
+    TextureRef texture =
+        AssetsManager::CreateTexture(desc);
+
+    m_textures.push_back(texture);
+
+    return texture;
+}
+
+void RenderGraph::execute()
 {
     uint32_t lastFrameBuffer = -1;
     for (auto& pass : passes)
@@ -187,8 +204,11 @@ void RenderGraph::compile()
     passes = order;
 }
 
+#include <iostream>
+
 uint32_t RenderGraph::CreateFrameBuffer(const FrameBufferDesc& desc)
 {
+    std::cout << "WW\n";
     uint32_t framebuffer = 0;
 
     glGenFramebuffers(1, &framebuffer);

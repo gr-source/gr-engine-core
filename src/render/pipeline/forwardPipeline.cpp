@@ -1,6 +1,6 @@
 #include "gr-base/render/pipeline/forwardPipeline.hpp"
 
-#include "gr-base/managers/assetsManager.hpp"
+// #include "gr-base/managers/assetsManager.hpp"
 
 #include "gr-base/render/pipeline/debugPass.hpp"
 #include "gr-base/render/pipeline/depthPass.hpp"
@@ -17,7 +17,7 @@ TextureRef ForwardPipeline::GetTextureOutput() const
 void ForwardPipeline::Initialize()
 {
     m_hdr =
-        AssetsManager::CreateTexture({
+        m_graph.createTexture({
             .width = 512,
             .height = 512,
 
@@ -33,7 +33,7 @@ void ForwardPipeline::Initialize()
 
 
     m_ldr =
-        AssetsManager::CreateTexture({
+        m_graph.createTexture({
             .width = 512,
             .height = 512,
 
@@ -48,7 +48,7 @@ void ForwardPipeline::Initialize()
             });
 
     m_depth =
-        AssetsManager::CreateTexture({
+        m_graph.createTexture({
             .width = 512,
             .height = 512,
 
@@ -63,28 +63,29 @@ void ForwardPipeline::Initialize()
             });
 
 
-    graph.add<ScenePass>(m_hdr, m_depth);
-    graph.add<DebugPass>(m_hdr, m_depth);
-    graph.add<ToneMappingPass>(m_hdr, m_ldr);
+    m_graph.add<ScenePass>(m_hdr, m_depth);
+    m_graph.add<DebugPass>(m_hdr, m_depth);
+    m_graph.add<ToneMappingPass>(m_hdr, m_ldr);
 
-    graph.compile();
+    m_graph.compile();
 }
 
 #include <gr-render/gRender.h>
 
-void ForwardPipeline::Render(CameraRenderData& camera)
+void ForwardPipeline::Render(RenderContext& ctx)
 {
-    auto& camViewport = camera.viewport;
-    if (camViewport.w != viewport.w  || camViewport.h != viewport.h)
+    // auto& camViewport = camera.viewport;
+    if (viewResourceX != ctx.width  || viewResourceY != ctx.height)
     {
-        resize(camViewport.w, camViewport.h);
+        resize(ctx.width, ctx.height);
 
-        viewport = camViewport;
+        viewResourceX = ctx.width;
+        viewResourceY = ctx.height;
     }
 
-    gr::gRender::SetViewport(viewport);
+    gr::gRender::SetViewport(Rect{0, 0, float(ctx.width), float(ctx.height)});
 
-    graph.Execute();
+    m_graph.execute();
 }
 
 void ForwardPipeline::resize(uint32_t width, uint32_t height)

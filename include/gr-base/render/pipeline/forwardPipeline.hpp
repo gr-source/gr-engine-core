@@ -19,13 +19,14 @@ private:
 
     TextureRef m_depth;
 
-    RenderGraph graph;
+    RenderGraph m_graph;
 
-    Rect viewport = { 0.0f, 0.0f, 512.0f, 512.0f };
+    uint32_t viewResourceX = 0;
+    uint32_t viewResourceY = 0;
 
     void Initialize() override;
 
-    void Render(CameraRenderData& camera) override;
+    void Render(RenderContext& ctx) override;
 
     void resize(uint32_t width, uint32_t height);
 };

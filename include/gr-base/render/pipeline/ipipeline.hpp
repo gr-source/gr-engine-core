@@ -1,6 +1,6 @@
 #pragma once
 
-#include "gr-base/render/pipeline/cameraRenderData.hpp"
+#include "gr-base/render/renderContext.hpp"
 
 class IPipeline
 {
@@ -9,7 +9,7 @@ public:
 
     virtual void Initialize() {}
 
-    virtual void Render(CameraRenderData& camera) = 0;
+    virtual void Render(RenderContext& context) = 0;
 };
 
 
