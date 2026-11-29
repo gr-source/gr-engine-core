@@ -26,9 +26,9 @@ void ScenePass::Setup(RenderGraphBuild& build)
 void ScenePass::Execute()
 {
     gr::gRender::SetEnable(GR_DEPTH, true);
-    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     Renderer::Render();
 
-    // glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+    glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 }

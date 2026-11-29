@@ -64,7 +64,6 @@ void RenderGraph::execute()
 
                 gr::gRender::SetRenderState(gr::GR_BACKGROUND, mask);
             }
-            // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
             lastFrameBuffer = info.fbo;
         }
