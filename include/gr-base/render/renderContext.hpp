@@ -1,11 +1,10 @@
 #pragma once
 
-#include <cstdint>
+#include "gr-base/script/camera.hpp"
 
 struct RenderContext
 {
-    uint32_t width;
-    uint32_t height;
+    Camera* camera;
 };
 
 

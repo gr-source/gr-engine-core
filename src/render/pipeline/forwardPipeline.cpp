@@ -65,6 +65,7 @@ void ForwardPipeline::Initialize()
 
     m_graph.add<ScenePass>("ScenePass", m_hdr, m_depth);
     m_graph.add<DebugPass>("DebugPass", m_hdr, m_depth);
+    // m_graph.add<DepthPass>("DepthPass", m_depth, m_ldr);
     m_graph.add<ToneMappingPass>("ToneMappingPass", m_hdr, m_ldr);
 
     m_graph.compile();
@@ -75,17 +76,17 @@ void ForwardPipeline::Initialize()
 void ForwardPipeline::Render(RenderContext& ctx)
 {
     // auto& camViewport = camera.viewport;
-    if (viewResourceX != ctx.width  || viewResourceY != ctx.height)
+    if (viewResourceX != ctx.camera->viewport.w  || viewResourceY != ctx.camera->viewport.h)
     {
-        resize(ctx.width, ctx.height);
+        resize(ctx.camera->viewport.w, ctx.camera->viewport.h);
 
-        viewResourceX = ctx.width;
-        viewResourceY = ctx.height;
+        viewResourceX = ctx.camera->viewport.w;
+        viewResourceY = ctx.camera->viewport.h;
     }
 
-    gr::gRender::SetViewport(Rect{0, 0, float(ctx.width), float(ctx.height)});
+    gr::gRender::SetViewport(ctx.camera->viewport);
 
-    m_graph.execute();
+    m_graph.execute(ctx);
 }
 
 void ForwardPipeline::resize(uint32_t width, uint32_t height)

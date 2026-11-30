@@ -1,14 +1,14 @@
 #pragma once
 
 #include "gr-base/render/pipeline/default.hpp"
-#include "gr-base/render/default.hpp"
+// #include "gr-base/render/default.hpp"
 
 #include "gr-base/render/pipeline/pipelineID.hpp"
 
 #include <memory>
 #include <vector>
 
-class RenderPipelineManager
+class PipelineManager
 {
 public:
     static void Initialize();
@@ -22,7 +22,7 @@ public:
     static T* Get(PipelineID id);
 
 private:
-    static RenderPipelineManager* gRenderPipelineManager;
+    static PipelineManager* gPipelineManager;
 
     std::vector<std::shared_ptr<IPipeline>> pipelines;
 
@@ -30,18 +30,18 @@ private:
 };
 
 template <typename T, typename... Args>
-void RenderPipelineManager::Register(PipelineID id, Args&&... args)
+void PipelineManager::Register(PipelineID id, Args&&... args)
 {
-    gRenderPipelineManager->set(id, std::make_shared<T>(std::forward<Args>(args)...));
+    gPipelineManager->set(id, std::make_shared<T>(std::forward<Args>(args)...));
 }
 
 template <typename T>
-inline T* RenderPipelineManager::Get(PipelineID id)
+inline T* PipelineManager::Get(PipelineID id)
 {
-    if (id.value >= gRenderPipelineManager->pipelines.size())
+    if (id.value >= gPipelineManager->pipelines.size())
         return nullptr;
 
-    auto pipeline = gRenderPipelineManager->pipelines[id];
+    auto pipeline = gPipelineManager->pipelines[id];
 
     return static_cast<T*>(pipeline != nullptr ? pipeline.get() : nullptr);
 }

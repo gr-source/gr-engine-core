@@ -4,16 +4,14 @@
 #include "gr-base/core/assetResolver.hpp"
 #include "gr-base/core/assetDB.hpp"
 
-#include "gr-base/debug/debugDraw.hpp"
-
 #include "gr-base/core/mainthreaddispatcher.hpp"
 
 #include "gr-base/core/threadpool.hpp"
 #include "gr-base/core/renderer.hpp"
 
+#include "gr-base/managers/pipelineManager.hpp"
 #include "gr-base/managers/assetsManager.hpp"
 #include "gr-base/managers/eventManager.hpp"
-#include "gr-base/managers/renderPipelineManager.hpp"
 #include "gr-base/managers/sceneManager.hpp"
 #include "gr-base/managers/taskmanager.hpp"
 #include "gr-base/ecs/componentRegistry.hpp"
@@ -61,7 +59,7 @@ void Runtime::initialize()
 
     AssetsManager::Initialize();
 
-    RenderPipelineManager::Initialize();
+    PipelineManager::Initialize();
 
     SceneManager::Initialize();
 
@@ -82,7 +80,7 @@ void Runtime::shutdown()
 
     SceneManager::Shutdown();
 
-    RenderPipelineManager::Shutdown();
+    PipelineManager::Shutdown();
 
     AssetsManager::Shutdown();
 

@@ -46,7 +46,7 @@ void DebugPass::Setup(RenderGraphBuild& build)
         prefab->Get(ShaderVariantFlags_None);
 }
 
-void DebugPass::Execute()
+void DebugPass::Execute(RenderContext& ctx)
 {
     assert(gDebugRenderContext != nullptr);
     // gr::gRender::SetEnable(GR_DEPTH, false);

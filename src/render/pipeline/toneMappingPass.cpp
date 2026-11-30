@@ -25,7 +25,7 @@ void ToneMappingPass::Setup(RenderGraphBuild& build)
     shader = AssetsManager::LoadShader("engine://shader/screen")->Get(ShaderVariantFlags_None);
 }
 
-void ToneMappingPass::Execute()
+void ToneMappingPass::Execute(RenderContext& ctx)
 {
     shader->bind();
 

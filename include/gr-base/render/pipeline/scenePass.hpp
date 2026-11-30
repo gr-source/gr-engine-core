@@ -12,6 +12,6 @@ private:
 
     void Setup(RenderGraphBuild& build) override;
 
-    void Execute() override;
+    void Execute(RenderContext& ctx) override;
 };
 

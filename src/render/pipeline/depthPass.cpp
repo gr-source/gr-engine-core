@@ -34,13 +34,17 @@ void DepthPass::Setup(RenderGraphBuild& build)
     }
 }
 
-void DepthPass::Execute()
+void DepthPass::Execute(RenderContext& ctx)
 {
+    glDisable(GL_DEPTH_TEST);
+
     shader->bind();
 
     glActiveTexture(GL_TEXTURE0);
     m_depth->bind();
-    shader->set_uniform("u_texture", 0);
+    shader->set_uniform("uDepthTexture", 0);
+    shader->set_uniform("uNear", ctx.camera->nearPlane);
+    shader->set_uniform("uFar", ctx.camera->farPlane);
 
     Renderer::DrawFullScreenQuad();
 
@@ -49,5 +53,8 @@ void DepthPass::Execute()
 
     glActiveTexture(GL_TEXTURE0);
     m_depth->unbind();
+
+
+    glEnable(GL_DEPTH_TEST);
 }
 

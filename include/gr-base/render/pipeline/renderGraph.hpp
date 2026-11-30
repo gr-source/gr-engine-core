@@ -1,9 +1,10 @@
 #pragma once
 
-#include "gr-base/core/default.hpp"
+#include "gr-base/render/renderContext.hpp"
+// #include "gr-base/core/default.hpp"
 #include "gr-base/core/texture.hpp"
 
-#include <gr-render/default.hpp>
+// #include <gr-render/default.hpp>
 
 #include <unordered_map>
 #include <string>
@@ -23,7 +24,7 @@ public:
 
     TextureRef getTexture(const std::string& name) const;
 
-    void execute();
+    void execute(RenderContext& ctx);
 
     void compile();
 

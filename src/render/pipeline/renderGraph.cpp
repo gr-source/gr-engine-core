@@ -37,7 +37,7 @@ TextureRef RenderGraph::getTexture(const std::string& name) const
     return { INVALID_ID32 };
 }
 
-void RenderGraph::execute()
+void RenderGraph::execute(RenderContext& ctx)
 {
     uint32_t lastFrameBuffer = -1;
     for (auto& passID : m_passIDs)
@@ -68,7 +68,7 @@ void RenderGraph::execute()
             lastFrameBuffer = info.fbo;
         }
 
-        info.pass->Execute();
+        info.pass->Execute(ctx);
     }
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
